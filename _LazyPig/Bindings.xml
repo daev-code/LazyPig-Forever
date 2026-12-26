@@ -1,0 +1,19 @@
+<Bindings>
+	<Binding name="LAZYPIG_MENU" category="LAZYPIG_KEYCAT">
+		LazyPig:Toggle()
+	</Binding>
+	<Binding name="LAZYPIG_LOGOUT" category="LAZYPIG_KEYCAT">
+		LazyPig:Call("Logout")
+	</Binding>
+	<Binding name="LAZYPIG_RELOAD" category="LAZYPIG_KEYCAT">
+		ReloadUI()
+	</Binding>
+	<Binding name="LAZYPIG_STUCK" category="LAZYPIG_KEYCAT">
+		LazyPig:Call("Stuck")
+	</Binding>
+	<Binding name="LAZYPIG_DUEL" category="LAZYPIG_KEYCAT">
+		LazyPig:Duel()
+	</Binding>
+	<Binding name="CLICK LazyPigSalvationButton:LeftButton" category="LAZYPIG_KEYCAT"/>
+	<Binding name="CLICK LazyPigDropButton:LeftButton" category="LAZYPIG_KEYCAT"/>
+</Bindings>
