@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 — 7.2.0
+
+### Added
+- Fast auto loot: everything is taken at once, without the loot window. Can be turned off under Display.
+
 ## 2026-12-26 — 7.0.0, first version for OctoWoW Forever
 
 ### Added

@@ -147,6 +147,7 @@ local GROUPS = {
 	}},
 	{760, -444, "Display", {
 		Client("lootUnderMouse", "Loot window under the cursor", nil, 1, 0),
+		Option("FASTLOOT", "Fast auto loot", "Takes everything at once and hides the loot window. The window still shows when your bags are full or something needs a decision. Needs the game's own Auto Loot; not with master loot."),
 		Client("cameraDistanceMaxZoomFactor", "Far camera", nil, 2.6, 1),
 		Client("nameplateShowEnemies", "Nameplates: enemies", nil, 1, 0),
 		Client("nameplateShowFriendlyPlayers", "Nameplates: friendly players", nil, 1, 0),

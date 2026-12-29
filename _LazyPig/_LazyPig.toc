@@ -2,13 +2,14 @@
 ## Title: _LazyPig
 ## Notes: Auto rolls, quests, gossip, repairs, invites and other shortcuts. Type /lp
 ## Author: Ogrisch, mrmr, Lexie, TrumpetX, Obsideus; Forever / OctoWoW version for Vaalynia
-## Version: 7.1.0
+## Version: 7.2.0
 ## SavedVariables: LPCONFIG
 ## IconTexture: Interface\Icons\INV_Misc_Dice_02
 
 Core.lua
 Rolls.lua
 Npc.lua
+Loot.lua
 Group.lua
 Keys.lua
 Chat.lua
