@@ -1,9 +1,9 @@
 # Changelog
 
-## 2026-12-29 — 7.2.0
+## 2026-12-29 — 7.2.1
 
 ### Added
-- Fast auto loot: everything is taken at once, without the loot window. Can be turned off under Display.
+- Fast auto loot: everything is taken at once, without the loot window. Only with the interact key, unless you change that under Loot.
 
 ## 2026-12-26 — 7.0.0, first version for OctoWoW Forever
 

@@ -23,17 +23,24 @@ local function Unveil()
 	veiled = {}
 end
 
+-- The game's keys Interact With Target and Interact With Mouseover both end up here; a click doesn't.
+local KEY_TIME = 1.5 -- the corpse opens a moment after the key
+local pressed
+hooksecurefunc(C_PlayerInteractionManager, "InteractUnit", function() pressed = GetTime() end)
+local function ByKey() return pressed ~= nil and GetTime() - pressed <= KEY_TIME end
+
 local function MasterLoot()
 	return IsInGroup() and C_PartyInfo.GetLootMethod() == Enum.LootMethod.Masterlooter
 end
 
 LP:On("LOOT_READY", function(auto)
 	-- the event can come more than once for the same corpse
-	if current or not auto or not LP.db.FASTLOOT or MasterLoot() then return end
+	if current or not auto or not LP.db.FASTLOOT or (LP.db.FASTLOOTKEY and not ByKey()) or MasterLoot() then return end
 	local count = GetNumLootItems()
 	if count == 0 then return end
 	local corpse = {}
 	current = corpse
+	pressed = nil
 	local all = true
 	for slot = count, 1, -1 do
 		-- locked: the group rolls for it

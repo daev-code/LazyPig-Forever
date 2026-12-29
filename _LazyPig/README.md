@@ -8,10 +8,10 @@ The original repository gives no licence, so do not redistribute this version wi
 
 Checked in simulation only.
 
-## 7.2.0
+## 7.2.1
 - Fast auto loot: takes everything as soon as the corpse opens and hides the loot window. The window shows when
   your bags are full, an item binds, or the group rolls for something. It needs the game's own Auto Loot, and
-  leaves master loot alone. Turn it off under Display.
+  leaves master loot alone. It works only for corpses opened with the interact key; the options are under Loot.
 
 ## 7.1.0, changes from 7.0.0
 - Alt handles quests again, as in the 1.12 addon (7.0.0 used Shift). Ctrl+Alt and AltGr do not count.

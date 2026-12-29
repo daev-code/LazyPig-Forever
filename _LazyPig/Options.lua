@@ -125,6 +125,11 @@ local GROUPS = {
 		Option("LBG", "Leave 5 s after the end"),
 		Option("SBG", "Block shared quests"),
 	}},
+	{520, -420, "Loot", {
+		Client("lootUnderMouse", "Loot window under the cursor", nil, 1, 0),
+		Option("FASTLOOT", "Fast auto loot", "Takes everything at once and hides the loot window. The window still shows when your bags are full or something needs a decision. Needs the game's own Auto Loot; not with master loot."),
+		Option("FASTLOOTKEY", "...only with the interact key", "A corpse you click opens as usual. The key is Interact With Target in the game's key bindings."),
+	}},
 	{760, -34, "NPCs and travel", {
 		Option("GOSSIP", "Skip useless conversations", "When an NPC has a single choice. Hold Shift to read. In a raid, plain sentences are never chosen: they often start a boss."),
 		Option("QUEST", "Quests with Alt", "Hold Alt to take and hand in quests, and to repeat the one you clicked."),
@@ -146,8 +151,6 @@ local GROUPS = {
 		Option("ROLLMSG", "Say what LazyPig rolls", "Only in your own chat window."),
 	}},
 	{760, -444, "Display", {
-		Client("lootUnderMouse", "Loot window under the cursor", nil, 1, 0),
-		Option("FASTLOOT", "Fast auto loot", "Takes everything at once and hides the loot window. The window still shows when your bags are full or something needs a decision. Needs the game's own Auto Loot; not with master loot."),
 		Client("cameraDistanceMaxZoomFactor", "Far camera", nil, 2.6, 1),
 		Client("nameplateShowEnemies", "Nameplates: enemies", nil, 1, 0),
 		Client("nameplateShowFriendlyPlayers", "Nameplates: friendly players", nil, 1, 0),

@@ -27,7 +27,7 @@ local defaults = {
 	GINV = true, FINV = true, SINV = false, DINV = true,
 	SUMM = true, REZ = true, DUEL = false,
 	RBG = true, LBG = true, SBG = false,
-	GOSSIP = true, QUEST = true, MERCHANT = false, AUTOSELL = false, AUTOREPAIR = false, DISMOUNT = true, FASTLOOT = true, SPECIALKEY = false,
+	GOSSIP = true, QUEST = true, MERCHANT = false, AUTOSELL = false, AUTOREPAIR = false, DISMOUNT = true, FASTLOOT = true, FASTLOOTKEY = true, SPECIALKEY = false,
 	TOOLTIPS = true,
 	SALVA = false, MANA = false, ASPECT = false,
 	WORLDDUNGEON = false, WORLDRAID = false, WORLDBG = false, WORLDALWAYS = false,
