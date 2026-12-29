@@ -1,3 +1,51 @@
+# LazyPig for WoW Forever
+
+Automatic loot rolls, quests, vendors, invitations and shortcuts. For the WoW Forever client (Interface 16001). Not tested on Blizzard's servers.
+
+Some loot rules are for custom raids and items. They do nothing elsewhere.
+
+## Where it comes from
+
+| | |
+|---|---|
+| Fork of | https://github.com/hgrem4ke/octowow-addon-LazyPig-forever |
+| Started from | commit [`35fd8a3e70`](https://github.com/hgrem4ke/octowow-addon-LazyPig-forever/commit/35fd8a3e707d49237567d4590ef0eba24ae732e6), version 7.0.0-octowow |
+| Authors | Ogrisch, mrmr, Lexie, TrumpetX, Obsideus; Forever version by hgrem4ke. That one is a rewrite of https://github.com/obs1deus/obsideus_lazypig |
+| Licence | none stated |
+
+This isn't the authors' version. Please report problems with it here, not to them.
+
+## What we changed
+
+- Closer to the 1.12 version: Alt for quests again, selling grey items and repairing as separate options, and the old rules for battlegrounds and mana buffs.
+- Fast auto loot with the interact key, without the loot window.
+- Minimap button, a new window, and a Help page.
+- The full list is in [CHANGELOG.md](CHANGELOG.md).
+
+### Missing compared with the version it started from
+
+- The French readme inside the addon folder.
+- On by default no more: the Ctrl, Alt and Shift shortcuts, and Alt at a vendor. Turn them on in `/lp`. Settings you already have don't change.
+
+[Every changed line](https://github.com/daev-code/LazyPig-Forever/compare/35fd8a3e70...main).
+
+## Install
+
+Download the repo and copy the `_LazyPig` folder inside it to `Interface\AddOns`. Replace the original version if you have it: both use the same folder and settings.
+
+## Tests
+
+Offline, against a simulated game. They need Python with `lupa` and nothing else.
+
+    python -I tests/all.py
+
+`tests/client_names.txt` lists the client's functions and events. Add a name there if a test says it's unknown but the
+client has it.
+
+---
+
+The original readme:
+
 # LazyPig — OctoWoW Forever
 
 Automatic loot rolls, quests, vendors, invitations and shortcuts, with the OctoWoW raids and items. An adaptation of [Obsideus' LazyPig](https://github.com/obs1deus/obsideus_lazypig) 6.0.11.

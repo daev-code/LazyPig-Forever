@@ -120,7 +120,7 @@ function LP:Toggle()
 	window:SetShown(not window:IsShown())
 end
 
--- A small button on the minimap; OldLayout moves it into its drawer.
+-- A small button on the minimap.
 function LP:MinimapButton()
 	local button = CreateFrame("Button", "LazyPigMinimapButton", Minimap)
 	button:SetSize(24, 24)

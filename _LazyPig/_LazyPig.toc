@@ -3,6 +3,7 @@
 ## Notes: Auto rolls, quests, gossip, repairs, invites and other shortcuts. Type /lp
 ## Author: Ogrisch, mrmr, Lexie, TrumpetX, Obsideus; Forever / OctoWoW version for Vaalynia
 ## Version: 7.2.1
+## X-Website: https://github.com/daev-code/LazyPig-Forever
 ## SavedVariables: LPCONFIG
 ## IconTexture: Interface\Icons\INV_Misc_Dice_02
 

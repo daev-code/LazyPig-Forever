@@ -4,7 +4,7 @@ Automatic loot rolls, quests, vendors, invitations and shortcuts. Open the windo
 
 Based on https://github.com/hgrem4ke/octowow-addon-LazyPig-forever (commit 35fd8a3), itself a rewrite of
 LazyPig 6 (https://github.com/obs1deus/obsideus_lazypig). Credits: Ogrisch, mrmr, Lexie, TrumpetX, Obsideus.
-The original repository gives no licence, so do not redistribute this version without asking its author.
+The original repository gives no licence.
 
 Checked in simulation only.
 
