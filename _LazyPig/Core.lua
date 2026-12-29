@@ -27,7 +27,8 @@ local defaults = {
 	GINV = true, FINV = true, SINV = false, DINV = true,
 	SUMM = true, REZ = true, DUEL = false,
 	RBG = true, LBG = true, SBG = false,
-	GOSSIP = true, QUEST = true, MERCHANT = true, DISMOUNT = true, SPECIALKEY = true,
+	GOSSIP = true, QUEST = true, MERCHANT = false, AUTOSELL = false, AUTOREPAIR = false, DISMOUNT = true, SPECIALKEY = false,
+	TOOLTIPS = true,
 	SALVA = false, MANA = false, ASPECT = false,
 	WORLDDUNGEON = false, WORLDRAID = false, WORLDBG = false, WORLDALWAYS = false,
 	SPAM = false, SPAM_UNCOMMON = false, SPAM_RARE = false, SPAM_LOOT = false,
@@ -104,12 +105,33 @@ end)
 LP:On("ADDON_ACTION_BLOCKED", OnBlocked)
 LP:On("ADDON_ACTION_FORBIDDEN", OnBlocked)
 LP:On("PLAYER_LOGIN", function()
+	-- Settings that live in the client itself (loot window under the cursor) come from the old addon once.
+	if type(LP.db.importCVars) == "table" then
+		for cvar, value in pairs(LP.db.importCVars) do C_CVar.SetCVar(cvar, value) end
+		LP.db.importCVars = nil
+	end
+	LP:MinimapButton()
+	LP:QueueBuffCheck()
 	LP:Print("type |cff00eeee/lp|r for the options.")
 end)
 
 function LP:Toggle()
 	local window = self:Window()
 	window:SetShown(not window:IsShown())
+end
+
+-- A small button on the minimap; OldLayout moves it into its drawer.
+function LP:MinimapButton()
+	local button = CreateFrame("Button", "LazyPigMinimapButton", Minimap)
+	button:SetSize(24, 24)
+	button:SetPoint("BOTTOMLEFT", Minimap, "BOTTOMLEFT", 4, 4)
+	button:SetFrameLevel(Minimap:GetFrameLevel() + 10)
+	local icon = button:CreateTexture(nil, "ARTWORK")
+	icon:SetAllPoints()
+	icon:SetTexture("Interface\\Icons\\INV_Misc_Dice_02")
+	icon:SetTexCoord(.08, .92, .08, .92)
+	button:SetScript("OnClick", function() LP:Toggle() end)
+	ns.Tooltip(button, "LazyPig", "Click for the options.")
 end
 
 SLASH_LAZYPIG1, SLASH_LAZYPIG2 = "/lp", "/lazypig"

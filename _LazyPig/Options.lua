@@ -20,14 +20,34 @@ local function Text(parent, text, x, y, font)
 	return fs
 end
 
+-- Shown after half a second; can be turned off in the window.
+local pending
 local function Tooltip(widget, title, text)
 	widget:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:SetText(title, 1, 0.82, 0)
-		if text then GameTooltip:AddLine(text, 1, 1, 1, true) end
-		GameTooltip:Show()
+		if not LP.db.TOOLTIPS then return end
+		pending = self
+		C_Timer.After(0.5, function()
+			if pending ~= self or not self:IsVisible() then return end
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText(title, 1, 0.82, 0)
+			if text then GameTooltip:AddLine(text, 1, 1, 1, true) end
+			GameTooltip:Show()
+		end)
 	end)
-	widget:SetScript("OnLeave", GameTooltip_Hide)
+	widget:SetScript("OnLeave", function()
+		pending = nil
+		GameTooltip:Hide()
+	end)
+end
+ns.Tooltip = Tooltip
+
+-- Flat dark box with a thin border, like pfUI.
+local function Box(name, parent)
+	local frame = CreateFrame("Frame", name, parent, "BackdropTemplate")
+	frame:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1})
+	frame:SetBackdropColor(0.06, 0.06, 0.06, 0.94)
+	frame:SetBackdropBorderColor(0.25, 0.25, 0.25, 1)
+	return frame
 end
 
 -- Rolls: one line per rule, one column per choice
@@ -106,12 +126,14 @@ local GROUPS = {
 	}},
 	{760, -34, "NPCs and travel", {
 		Option("GOSSIP", "Skip useless conversations", "When an NPC has a single choice. Hold Shift to read. In a raid, plain sentences are never chosen: they often start a boss."),
-		Option("QUEST", "Quests with Shift", "Hold Shift to take and hand in quests, and to repeat the same one. Alt accepts the quest on screen."),
-		Option("MERCHANT", "Alt at a vendor: sell greys, repair"),
+		Option("QUEST", "Quests with Alt", "Hold Alt to take and hand in quests, and to repeat the one you clicked."),
+		Option("AUTOSELL", "Sell grey items at every vendor", "By itself, as soon as the vendor's window opens. The last ones can be bought back."),
+		Option("AUTOREPAIR", "Repair at every vendor", "By itself, with your own money."),
+		Option("MERCHANT", "Alt at a vendor: sell greys, repair", "The same two things, only when you press Alt."),
 		Option("DISMOUNT", "Dismount when needed"),
 		Option("SPECIALKEY", "Key combinations", "Ctrl+Alt: roll greens, confirm a window, accept or start a trade, send the mail.\nCtrl+Shift: follow.\nAlt+Shift: inspect.\nCtrl+Alt+Shift held: logout."),
 	}},
-	{760, -174, "Chat", {
+	{760, -216, "Chat", {
 		Option("WORLDDUNGEON", "Hide /world in dungeons"),
 		Option("WORLDRAID", "Hide /world in raids"),
 		Option("WORLDBG", "Hide /world in battlegrounds"),
@@ -120,13 +142,14 @@ local GROUPS = {
 		Option("SPAM_UNCOMMON", "Hide others' rolls: green items"),
 		Option("SPAM_RARE", "Hide others' rolls: blue items"),
 		Option("SPAM_LOOT", "Hide grey and white loot, shared money"),
-		Option("ROLLMSG", "Say what LazyPig rolls"),
+		Option("ROLLMSG", "Say what LazyPig rolls", "Only in your own chat window."),
 	}},
-	{760, -402, "Display", {
+	{760, -444, "Display", {
 		Client("lootUnderMouse", "Loot window under the cursor", nil, 1, 0),
 		Client("cameraDistanceMaxZoomFactor", "Far camera", nil, 2.6, 1),
 		Client("nameplateShowEnemies", "Nameplates: enemies", nil, 1, 0),
 		Client("nameplateShowFriendlyPlayers", "Nameplates: friendly players", nil, 1, 0),
+		Option("TOOLTIPS", "Explanations under the mouse", "These small texts. Help shows them all at once."),
 	}},
 }
 
@@ -192,9 +215,29 @@ local function CustomList(parent, top)
 	table.insert(refreshers, Refresh)
 end
 
+-- Every explanation of the window on one page.
+function ns.Help(parent)
+	local help = Box(nil, parent)
+	help:SetPoint("TOPLEFT", 8, -32)
+	help:SetPoint("BOTTOMRIGHT", -8, 8)
+	help:SetFrameLevel(parent:GetFrameLevel() + 50)
+	help:EnableMouse(true)
+	help:Hide()
+	local lines = {"|cffffd100Automatic rolls|r  Need, Greed or Pass rolls at once and cannot be taken back. By hand leaves the roll to you. Need becomes Greed when your class may not need the item.",
+		"|cffffd100Green items, with Ctrl+Alt|r  Only when Key combinations is on."}
+	for _, group in ipairs(GROUPS) do
+		for _, option in ipairs(group[4]) do
+			if option[2] then table.insert(lines, "|cffffd100" .. option[1] .. "|r  " .. option[2]) end
+		end
+	end
+	local text = Text(help, table.concat(lines, "\n\n"), 16, -16)
+	text:SetWidth(960)
+	return help
+end
+
 function LP:Window()
 	if window then return window end
-	window = CreateFrame("Frame", "LazyPigOptionsFrame", UIParent, "BasicFrameTemplateWithInset")
+	window = Box("LazyPigOptionsFrame", UIParent)
 	window:Hide()
 	window:SetSize(1010, 620)
 	window:SetPoint("CENTER")
@@ -206,7 +249,18 @@ function LP:Window()
 	window:RegisterForDrag("LeftButton")
 	window:SetScript("OnDragStart", window.StartMoving)
 	window:SetScript("OnDragStop", window.StopMovingOrSizing)
-	window.TitleText:SetText("LazyPig for OctoWoW")
+	Text(window, "LazyPig", 16, -10, "GameFontNormal")
+	local close = CreateFrame("Button", nil, window, "UIPanelCloseButton")
+	close:SetPoint("TOPRIGHT", -2, -2)
+	local help
+	local helpButton = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
+	helpButton:SetSize(60, 20)
+	helpButton:SetPoint("TOPRIGHT", -34, -7)
+	helpButton:SetText("Help")
+	helpButton:SetScript("OnClick", function()
+		if not help then help = ns.Help(window) end
+		help:SetShown(not help:IsShown())
+	end)
 	table.insert(UISpecialFrames, "LazyPigOptionsFrame")
 
 	Text(window, "Automatic rolls", 16, -34, "GameFontNormal")

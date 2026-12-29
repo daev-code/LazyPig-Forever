@@ -2,7 +2,7 @@
 local _, ns = ...
 local LP = ns.LP
 
-local REPEAT = 70 -- seconds during which the same message from the same player is hidden
+local REPEAT = 30 -- seconds during which the same message from the same player is hidden
 local seen, cleaned = {}, 0
 
 local function IsRepeat(text, lineID, guid, now)
@@ -22,12 +22,13 @@ ns.IsRepeat = IsRepeat
 
 local function Players(_, event, text, _, _, _, _, _, _, _, channel, _, lineID, guid)
 	local db = LP.db
+	if issecretvalue(text) or issecretvalue(guid) then return false end
 	if event == "CHAT_MSG_CHANNEL" and type(channel) == "string" and channel:lower() == "world" then
 		if db.WORLDALWAYS or (db.WORLDRAID and LP:InRaid()) or (db.WORLDDUNGEON and LP:InDungeon()) or (db.WORLDBG and LP:InBG()) then
 			return true
 		end
 	end
-	if db.SPAM and guid ~= UnitGUID("player") then
+	if db.SPAM and guid ~= UnitGUID("player") and not (guid and (IsGuildMember(guid) or C_FriendList.IsFriend(guid))) then
 		if IsRepeat(text, lineID, guid, GetTime()) then return true end
 	end
 	return false
@@ -45,12 +46,21 @@ function ns.HideLoot(text, db)
 end
 
 local function Loot(_, _, text)
-	return ns.HideLoot(text, LP.db)
+	return not issecretvalue(text) and ns.HideLoot(text, LP.db)
 end
 local function Money(_, _, text)
-	return LP.db.SPAM_LOOT and text:find("share of the loot") ~= nil
+	return LP.db.SPAM_LOOT and not issecretvalue(text) and text:find("share of the loot") ~= nil
 end
 
+-- Always hidden, as in the old addon: macros said aloud by mistake and rested XP boasts.
+local function Junk(_, _, text, _, _, _, _, _, _, _, _, _, _, guid)
+	if issecretvalue(text) or issecretvalue(guid) or type(text) ~= "string" then return false end
+	return text:find("^#showtooltip") ~= nil or (text:find("=== .+ RESTED XP") ~= nil and guid ~= UnitGUID("player"))
+end
+for _, event in ipairs({"CHAT_MSG_CHANNEL", "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_GUILD", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER",
+	"CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER"}) do
+	ChatFrameUtil.AddMessageEventFilter(event, Junk)
+end
 for _, event in ipairs({"CHAT_MSG_CHANNEL", "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_EMOTE"}) do
 	ChatFrameUtil.AddMessageEventFilter(event, Players)
 end

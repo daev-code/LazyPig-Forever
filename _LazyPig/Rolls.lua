@@ -23,11 +23,15 @@ local AQ = set("Stone Scarab,Gold Scarab,Silver Scarab,Bronze Scarab,Crystal Sca
 	.. "Idol of the Sun,Idol of Night,Idol of Death,Idol of the Sage,Idol of Rebirth,Idol of Life,Idol of Strife,Idol of War")
 local KARA = set("Arcane Essence,Overcharged Ley Energy")
 
+-- By item id, as in the old addon: some of these also drop outside the raid they are named after.
+local ES = {[20381] = true, [61197] = true, [61198] = true} -- Dreamscale, Fading Dream Fragment, Small Dream Shard
+local WARTORN = {[22373] = true, [22374] = true, [22375] = true, [22376] = true}
+
 local MAP = {AV = 30, ZG = 309, MC = 409, BWL = 469, AQ20 = 509, AQ40 = 531, NAXX = 533, ES = 807}
 
 -- In order; the first rule that matches and has a choice decides.
 ns.rules = {
-	{key = "AV", label = "Alterac Valley: everything", match = function(_, map) return map == MAP.AV end},
+	{key = "AV", label = "Alterac Valley: everything", match = function(_, map, kind) return map == MAP.AV or kind == "pvp" end},
 	{key = "ZG", label = "Zul'Gurub: coins and bijous", match = function(i) return ZG[i.name] end},
 	{key = "MC", label = "Molten Core: cores, Blood of the Mountain", match = function(i) return MC[i.name] end},
 	{key = "BWL", label = "Blackwing Lair: Hourglass Sand, Elementium Ore", match = function(i) return BWL[i.name] end},
@@ -35,12 +39,12 @@ ns.rules = {
 	{key = "AQMOUNT", label = "AQ40: blue, green and yellow mounts",
 		match = function(i) return i.name:find("^Blue Qiraji Reson") or i.name:find("^Green Qiraji Reson") or i.name:find("^Yellow Qiraji Reson") end},
 	{key = "NAXX", label = "Naxxramas: Wartorn scraps, Thawing items",
-		match = function(i, map) return map == MAP.NAXX and (i.name:find("Wartorn") or i.name:find("Thawing")) end},
+		match = function(i, map) return WARTORN[i.id] or (map == MAP.NAXX and i.name:find("Thawing")) end},
 	{key = "RUNE", label = "Necrotic Rune", match = function(i) return i.name:find("Necrotic Rune") end},
 	{key = "SAND", octo = true, label = "Black Morass: Corrupted Sand", match = function(i) return i.name:find("Corrupted Sand") end},
 	{key = "KARA", octo = true, label = "Karazhan: Arcane Essence, Ley Energy", match = function(i) return KARA[i.name] end},
 	{key = "ES", octo = true, label = "Emerald Sanctum: Dreamscale, dream shards",
-		match = function(i, map) return map == MAP.ES and (i.name:find("Dreamscale") or i.name:find("Fading Dream Fragment") or i.name:find("Small Dream Shard")) end},
+		match = function(i) return ES[i.id] end},
 	{key = "CLOTH", label = "White cloth and silk",
 		match = function(i) return i.quality == 1 and i.class == 7 and (i.name:find("[Cc]loth") or i.name:find("Silk")) end},
 	{key = "FOOD", label = "White food and drink", match = function(i) return i.quality == 1 and i.class == 0 and i.subclass == 5 end},
@@ -68,17 +72,20 @@ local function Item(rollID)
 	local _, name, _, quality, _, canNeed, canGreed = GetLootRollItemInfo(rollID)
 	if not name then return end
 	local link = GetLootRollItemLink(rollID)
-	local class, subclass
-	if link then class, subclass = select(6, C_Item.GetItemInfoInstant(link)) end
-	return {name = name, quality = quality, link = link or name, class = class, subclass = subclass,
+	local id, class, subclass
+	if link then
+		id = C_Item.GetItemInfoInstant(link)
+		class, subclass = select(6, C_Item.GetItemInfoInstant(link))
+	end
+	return {id = id, name = name, quality = quality, link = link or name, class = class, subclass = subclass,
 		canNeed = canNeed, canGreed = canGreed}
 end
 
-function ns.Decide(item, map, db)
+function ns.Decide(item, map, db, kind)
 	local custom = db.custom[item.name:lower()]
 	if custom then return custom.choice end
 	for _, rule in ipairs(ns.rules) do
-		if db[rule.key] and rule.match(item, map) then return db[rule.key] end
+		if db[rule.key] and rule.match(item, map, kind) then return db[rule.key] end
 	end
 	return nil
 end
@@ -101,8 +108,8 @@ local function TryRoll(rollID, attempt)
 		if attempt < 10 then C_Timer.After(0.3, function() TryRoll(rollID, attempt + 1) end) end
 		return
 	end
-	local _, map = LP:Zone()
-	local choice = ns.Decide(item, map, LP.db)
+	local kind, map = LP:Zone()
+	local choice = ns.Decide(item, map, LP.db, kind)
 	if choice then Roll(rollID, item, choice) end
 end
 

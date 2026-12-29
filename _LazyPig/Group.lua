@@ -82,7 +82,7 @@ function LP:Duel()
 		dueling = false
 		CancelDuel()
 	elseif UnitIsPlayer("target") and UnitIsFriend("player", "target") then
-		self:Call("StartDuel", "target", true)
+		self:Call("StartDuel", GetUnitName("target", true), true)
 	end
 end
 
@@ -154,9 +154,10 @@ local function CheckBuffs()
 	local db = LP.db
 	if not (db.SALVA or db.MANA) or InCombatLockdown() or LP.db.blocked.CancelUnitBuff then return end
 	local buffs = PlayerBuffs()
+	local mana = db.MANA and not LP:InBG()
 	local salvation = db.SALVA == 1 or (db.SALVA == 2 and Tanking(buffs))
 	for i, name in ipairs(buffs) do
-		if (salvation and SALVATION[name]) or (db.MANA and MANA[name]) then
+		if (salvation and SALVATION[name]) or (mana and MANA[name]) then
 			LP:Call("CancelUnitBuff", "player", i, "HELPFUL")
 			LP:Notice("LazyPig: " .. name .. " removed")
 			return -- positions have changed; the aura event brings us back for the next one
@@ -169,7 +170,7 @@ function LP:QueueBuffCheck()
 	C_Timer.After(0.3, CheckBuffs)
 end
 local function Queue() LP:QueueBuffCheck() end
-LP:On("UNIT_AURA", function(unit) if unit == "player" and (LP.db.SALVA or LP.db.MANA) then Queue() end end)
+LP:On("UNIT_AURA", function(unit) if (issecretvalue(unit) or unit == "player") and (LP.db.SALVA or LP.db.MANA) then Queue() end end)
 LP:On("PLAYER_REGEN_ENABLED", Queue)
 LP:On("PLAYER_EQUIPMENT_CHANGED", Queue)
 LP:On("UPDATE_SHAPESHIFT_FORM", Queue)

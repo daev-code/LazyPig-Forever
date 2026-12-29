@@ -40,7 +40,7 @@ local function CtrlAlt(first)
 		if first or TradeFrameTradeButton:IsEnabled() then LP:Call("AcceptTrade") end
 	elseif not first then
 		return
-	elseif SendMailFrame:IsVisible() then
+	elseif SendMailFrame and SendMailFrame:IsVisible() then
 		if SendMailMailButton:IsEnabled() then SendMailMailButton:Click() end
 	elseif FriendlyPlayer() and CheckInteractDistance("target", 2) then
 		LP:Call("InitiateTrade", "target")

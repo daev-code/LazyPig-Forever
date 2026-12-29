@@ -35,8 +35,11 @@ local chain = {at = 0, n = 0}
 local function AutoGossip()
 	if not LP.db.GOSSIP or IsShiftKeyDown() then return end
 	if C_GossipInfo.GetNumAvailableQuests() > 0 or C_GossipInfo.GetNumActiveQuests() > 0 then return end
-	local pick, kind = ns.PickGossip(C_GossipInfo.GetOptions(), BoundHere(), LP:InRaid())
+	local options = C_GossipInfo.GetOptions()
+	local pick, kind = ns.PickGossip(options, BoundHere(), LP:InRaid())
 	if not pick then return end
+	-- the game's own window already takes this one; choosing it twice could answer the next page too
+	if #options == 1 and pick.selectOptionWhenOnlyOption and not C_GossipInfo.ForceGossip() then return end
 	-- a conversation that loops must not run forever
 	if GetTime() - chain.at > 5 then chain.at, chain.n = GetTime(), 0 end
 	chain.n = chain.n + 1
@@ -46,13 +49,17 @@ local function AutoGossip()
 end
 
 -- Quests ----------------------------------------------------------------------
--- Shift held: takes and hands in quests, and remembers the first one to repeat it (scourgestones, coins...).
+-- Alt held, without Ctrl or Shift (AltGr is Ctrl+Alt): the key the old addon used. Shift is for reading a conversation.
+local function QuestKey()
+	return IsAltKeyDown() and not IsControlKeyDown() and not IsShiftKeyDown()
+end
+-- Alt held: takes and hands in quests, and remembers the first one to repeat it (scourgestones, coins...).
 local record, picking = {}, false
 local function Record(questID)
 	-- only a quest the player clicks is repeated; those chosen here just follow one another
-	if picking or not LP.db.QUEST or not IsShiftKeyDown() or not questID or questID == 0 or record.id then return end
+	if picking or not LP.db.QUEST or not QuestKey() or not questID or questID == 0 or record.id then return end
 	record.id = questID
-	LP:Notice("LazyPig: repeating this quest while Shift is held")
+	LP:Notice("LazyPig: repeating this quest while Alt is held")
 end
 hooksecurefunc(C_GossipInfo, "SelectActiveQuest", function(id) Record(id) end)
 hooksecurefunc(C_GossipInfo, "SelectAvailableQuest", function(id) Record(id) end)
@@ -74,7 +81,7 @@ function ns.PickQuest(active, available, wanted)
 end
 
 local function QuestKeys()
-	return LP.db.QUEST and IsShiftKeyDown()
+	return LP.db.QUEST and QuestKey()
 end
 
 LP:On("GOSSIP_SHOW", function()
@@ -116,7 +123,7 @@ local function Accept()
 	end
 end
 LP:On("QUEST_DETAIL", function()
-	if LP.db.QUEST and (IsShiftKeyDown() or IsAltKeyDown()) then Accept() end
+	if QuestKeys() then Accept() end
 end)
 LP:On("QUEST_PROGRESS", function()
 	-- a quest that asks for gold is left to the player
@@ -132,11 +139,11 @@ LP:On("QUEST_COMPLETE", function()
 	end
 end)
 LP:On("MODIFIER_STATE_CHANGED", function(_, down)
-	if not IsShiftKeyDown() then record = {} end
-	if down == 1 and LP.db.QUEST and (IsShiftKeyDown() or IsAltKeyDown()) and QuestFrameDetailPanel:IsVisible() then Accept() end
+	if not IsAltKeyDown() then record = {} end
+	if down == 1 and QuestKeys() and QuestFrameDetailPanel:IsVisible() then Accept() end
 end)
 
--- Vendor: Alt sells the grey items and repairs --------------------------------
+-- Vendor: grey items and repairs, by themselves or with Alt --------------------------------
 local ticker
 local function StopVendor()
 	if ticker then ticker:Cancel() ticker = nil end
@@ -151,11 +158,14 @@ local function NextGrey(tried)
 		end
 	end
 end
-local function StartVendor()
-	if ticker or not LP.db.MERCHANT then return end
+local function StartVendor(sell, repair)
+	if ticker or not (sell or repair) then return end
 	local tried, count, value = {}, 0, 0
 	ticker = C_Timer.NewTicker(0.15, function()
-		local bag, slot, info = NextGrey(tried)
+		-- without the vendor's window, using an item would really use it
+		if not MerchantFrame:IsShown() then return StopVendor() end
+		local bag, slot, info
+		if sell then bag, slot, info = NextGrey(tried) end
 		if bag then
 			tried[bag .. ":" .. slot] = true
 			count = count + 1
@@ -167,7 +177,7 @@ local function StartVendor()
 		if count > 0 then
 			LP:Print(count .. " grey item(s) sold" .. (value > 0 and ": " .. C_CurrencyInfo.GetCoinTextureString(value) or ""))
 		end
-		if CanMerchantRepair() then
+		if repair and CanMerchantRepair() then
 			local cost, needed = GetRepairAllCost()
 			if needed and cost > 0 then
 				if cost > GetMoney() then
@@ -181,12 +191,16 @@ local function StartVendor()
 	end)
 end
 LP:On("MERCHANT_SHOW", function()
-	if IsAltKeyDown() then StartVendor() end
+	local alt = LP.db.MERCHANT and IsAltKeyDown()
+	-- the window opens after this event
+	C_Timer.After(0.1, function()
+		if MerchantFrame:IsShown() then StartVendor(alt or LP.db.AUTOSELL, alt or LP.db.AUTOREPAIR) end
+	end)
 end)
 LP:On("MERCHANT_CLOSED", StopVendor)
 LP:On("MODIFIER_STATE_CHANGED", function(key, down)
-	if down == 1 and key:find("ALT") and not IsControlKeyDown() and MerchantFrame:IsShown() and not GetCurrentKeyBoardFocus() then
-		StartVendor()
+	if down == 1 and LP.db.MERCHANT and key:find("ALT") and not IsControlKeyDown() and MerchantFrame:IsShown() and not GetCurrentKeyBoardFocus() then
+		StartVendor(true, true)
 	end
 end)
 
