@@ -22,17 +22,18 @@ end
 
 -- Shown after half a second; can be turned off in the window.
 local pending
-local function Tooltip(widget, title, text)
+local function Tooltip(widget, title, text, instant) -- instant: without the wait, for the minimap button
 	widget:SetScript("OnEnter", function(self)
 		if not LP.db.TOOLTIPS then return end
 		pending = self
-		C_Timer.After(0.5, function()
+		local function show()
 			if pending ~= self or not self:IsVisible() then return end
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:SetText(title, 1, 0.82, 0)
 			if text then GameTooltip:AddLine(text, 1, 1, 1, true) end
 			GameTooltip:Show()
-		end)
+		end
+		if instant then show() else C_Timer.After(0.5, show) end
 	end)
 	widget:SetScript("OnLeave", function()
 		pending = nil

@@ -131,7 +131,7 @@ function LP:MinimapButton()
 	icon:SetTexture("Interface\\Icons\\INV_Misc_Dice_02")
 	icon:SetTexCoord(.08, .92, .08, .92)
 	button:SetScript("OnClick", function() LP:Toggle() end)
-	ns.Tooltip(button, "LazyPig", "Click for the options.")
+	ns.Tooltip(button, "LazyPig", "Click for the options.", true)
 end
 
 SLASH_LAZYPIG1, SLASH_LAZYPIG2 = "/lp", "/lazypig"
