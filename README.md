@@ -13,7 +13,8 @@ Some loot rules are for custom raids and items. They do nothing elsewhere.
 | Authors | Ogrisch, mrmr, Lexie, TrumpetX, Obsideus; Forever version by hgrem4ke. That one is a rewrite of https://github.com/obs1deus/obsideus_lazypig |
 | Licence | none stated |
 
-This isn't the authors' version. Please report problems with it here, not to them.
+This isn't the authors' version but, at least for now, a quick fix of it. If you want to contribute, please consider
+the original first: see [CONTRIBUTING.md](CONTRIBUTING.md). Problems with our changes belong here, not with the authors.
 
 ## What we changed
 
